@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#3b82f6">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Buddha Air">
+    <title>Buddha Air · Flight Tracker | KTM Live</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        :root {
+            --bg-primary: #0a0c15;
+            --glass-bg: rgba(18, 25, 45, 0.85);
+            --glass-border: rgba(59, 130, 246, 0.3);
+            --primary: #3b82f6;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --revised: #8b5cf6;
+            --text-primary: #ffffff;
+            --text-secondary: #cbd5e1;
+            --text-muted: #64748b;
+            --border-light: rgba(255, 255, 255, 0.06);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0a0c15 0%, #0f121c 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.4); }
+            50% { box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.2); }
+        }
+
+        @keyframes highlight {
+            0% { background: rgba(59, 130, 246, 0); }
+            50% { background: rgba(59, 130, 246, 0.3); }
+            100% { background: rgba(59, 130, 246, 0); }
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .app-wrapper { max-width: 1600px; margin: 0 auto; padding: 24px 32px; }
+
+        .modern-header {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 32px;
+            padding: 20px 32px;
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .logo-section { display: flex; align-items: center; gap: 16px; }
+        .logo-icon {
+            width: 56px; height: 56px;
+            background: linear-gradient(135deg, var(--primary), var(--revised));
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .logo-icon i { font-size: 28px; color: white; }
+        .logo-text h1 { font-size: 26px; font-weight: 800; background: linear-gradient(135deg, #fff, #60a5fa); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .logo-text p { font-size: 12px; color: var(--text-secondary); }
+
+        .header-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+        .live-badge { background: rgba(16, 185, 129, 0.2); border: 1px solid var(--success); padding: 8px 16px; border-radius: 40px; font-size: 12px; font-weight: 600; }
+        .time-card { background: rgba(0, 0, 0, 0.4); padding: 8px 20px; border-radius: 40px; font-family: monospace; font-size: 20px; font-weight: 600; }
+        .icon-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-light);
+            width: 44px; height: 44px;
+            border-radius: 50%;
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .icon-btn:hover { background: var(--primary); transform: scale(1.05); }
+
+        .info-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .info-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-light);
+            border-radius: 24px;
+            padding: 16px 20px;
+            text-align: center;
+        }
+        .info-card .label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+        .info-card .value { font-size: 24px; font-weight: 700; margin-top: 6px; }
+        .info-card .sub { font-size: 11px; color: var(--text-secondary); margin-top: 4px; }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-light);
+            border-radius: 28px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .stat-card:hover { transform: translateY(-4px); border-color: var(--glass-border); }
+        .stat-icon {
+            width: 56px; height: 56px;
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(139, 92, 246, 0.1));
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+        }
+        .stat-icon.primary { color: var(--primary); }
+        .stat-icon.success { color: var(--success); }
+        .stat-icon.warning { color: var(--warning); }
+        .stat-icon.revised { color: var(--revised); }
+        .stat-info h2 { font-size: 32px; font-weight: 800; }
+        .stat-info p { font-size: 12px; color: var(--text-muted); }
+
+        .control-bar {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-light);
+            border-radius: 60px;
+            padding: 12px 24px;
+            margin-bottom: 32px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .search-wrapper {
+            flex: 2;
+            min-width: 250px;
+            position: relative;
+        }
+        .search-wrapper i {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+        .search-wrapper input {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--border-light);
+            border-radius: 40px;
+            padding: 12px 20px 12px 48px;
+            color: white;
+            font-size: 14px;
+        }
+
+        .filter-group { display: flex; gap: 8px; flex-wrap: wrap; }
+        .filter-chip {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-light);
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            cursor: pointer;
+        }
+        .filter-chip:hover { background: rgba(59, 130, 246, 0.2); color: white; }
+        .filter-chip.active { background: var(--primary); color: white; }
+
+        .view-toggle { display: flex; gap: 4px; background: rgba(0, 0, 0, 0.3); padding: 4px; border-radius: 12px; }
+        .view-btn {
+            background: transparent; border: none;
+            width: 40px; height: 40px;
+            border-radius: 8px;
+            color: var(--text-secondary);
+            cursor: pointer;
+        }
+        .view-btn.active { background: var(--primary); color: white; }
+
+        .flights-grid.list-view { display: flex; flex-direction: column; gap: 12px; }
+        .flights-grid.tile-view { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 24px; }
+
+        .flight-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-light);
+            border-radius: 28px;
+            padding: 24px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        .flight-card:hover { transform: translateY(-4px); box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5); }
+        .flight-card.boarding-card { border-left: 4px solid var(--warning); animation: pulse 2s infinite; }
+        .flight-card.revised-card { border-left: 4px solid var(--revised); }
+        .flight-card.tracked { animation: highlight 1s ease; }
+        
+        .flights-grid.list-view .flight-card { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 16px 24px; }
+        .flights-grid.list-view .flight-card > * { flex: 1; min-width: 120px; }
+
+        .flight-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; flex-wrap: wrap; gap: 12px; }
+        .flight-number { font-size: 22px; font-weight: 800; }
+        .gate-badge { background: rgba(59, 130, 246, 0.2); padding: 6px 14px; border-radius: 30px; font-size: 12px; font-weight: 600; color: #60a5fa; }
+        .flight-route { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; font-size: 14px; color: var(--text-secondary); }
+        .flight-details { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 12px; }
+        .flight-time { display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 700; }
+        .status-badge { padding: 6px 16px; border-radius: 30px; font-size: 12px; font-weight: 700; text-transform: uppercase; }
+        .status-badge.on-time { background: rgba(16, 185, 129, 0.15); color: var(--success); }
+        .status-badge.boarding { background: rgba(245, 158, 11, 0.15); color: var(--warning); }
+        .status-badge.revised { background: rgba(139, 92, 246, 0.15); color: var(--revised); }
+        .delay-badge { background: rgba(239, 68, 68, 0.15); color: var(--danger); padding: 2px 8px; border-radius: 20px; font-size: 11px; margin-left: 8px; }
+        .remarks { background: rgba(0, 0, 0, 0.3); border-radius: 16px; padding: 12px; margin-bottom: 16px; font-size: 12px; color: var(--text-secondary); display: flex; align-items: center; gap: 8px; }
+        .flight-footer { display: flex; justify-content: space-between; align-items: center; padding-top: 16px; border-top: 1px solid var(--border-light); }
+        .alert-btn {
+            background: rgba(59, 130, 246, 0.2);
+            border: 1px solid var(--glass-border);
+            padding: 8px 20px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--primary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .alert-btn.active { background: var(--primary); color: white; }
+
+        .notification-panel {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            width: 380px;
+            max-height: 500px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            z-index: 10001;
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .notification-panel.show { display: flex; }
+        .notification-header {
+            padding: 16px;
+            background: rgba(0, 0, 0, 0.4);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-light);
+        }
+        .notification-list { max-height: 400px; overflow-y: auto; padding: 8px; }
+        .notification-item {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 8px;
+            border-left: 3px solid var(--primary);
+            cursor: pointer;
+        }
+        .notification-item.unread { background: rgba(59, 130, 246, 0.15); }
+        .notification-title { font-weight: 600; font-size: 13px; }
+        .notification-message { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+        .notification-time { font-size: 10px; color: var(--text-muted); margin-top: 6px; }
+
+        .notif-bell { position: relative; cursor: pointer; }
+        .notif-count {
+            position: absolute;
+            top: -5px; right: -5px;
+            background: var(--danger);
+            border-radius: 50%;
+            min-width: 18px;
+            height: 18px;
+            font-size: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 4px;
+        }
+
+        .history-section {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-light);
+            border-radius: 32px;
+            padding: 24px;
+            margin-top: 32px;
+        }
+        .history-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
+        .history-log { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; max-height: 300px; overflow-y: auto; }
+        .history-item { background: rgba(255, 255, 255, 0.03); border-radius: 16px; padding: 12px 16px; border-left: 3px solid var(--primary); }
+
+        .settings-panel {
+            position: fixed;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 90%; max-width: 500px;
+            background: #1a1f2e;
+            border: 1px solid var(--glass-border);
+            border-radius: 32px;
+            padding: 28px;
+            z-index: 100002;
+            display: none;
+        }
+        .settings-panel.show { display: block; }
+        .setting-item { display: flex; justify-content: space-between; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--border-light); }
+        .toggle-switch {
+            width: 50px; height: 26px;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 30px;
+            cursor: pointer;
+            position: relative;
+        }
+        .toggle-switch.active { background: var(--primary); }
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            width: 20px; height: 20px;
+            background: white;
+            border-radius: 50%;
+            top: 3px; left: 4px;
+            transition: 0.3s;
+        }
+        .toggle-switch.active::after { left: 26px; }
+        .settings-close {
+            position: absolute; top: 20px; right: 20px;
+            background: none; border: none;
+            color: var(--text-secondary);
+            font-size: 24px;
+            cursor: pointer;
+        }
+        .overlay {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 100001;
+            display: none;
+        }
+        .overlay.show { display: block; }
+
+        .footer {
+            margin-top: 32px;
+            padding: 20px;
+            text-align: center;
+            border-top: 1px solid var(--border-light);
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .empty-state { text-align: center; padding: 60px; color: var(--text-muted); grid-column: 1/-1; }
+        .refresh-spin { animation: spin 0.5s linear; }
+
+        @media (max-width: 768px) {
+            .app-wrapper { padding: 16px; }
+            .stats-grid, .info-row { grid-template-columns: 1fr; gap: 12px; }
+            .control-bar { flex-direction: column; border-radius: 28px; }
+            .notification-panel { width: calc(100vw - 40px); right: 20px; left: 20px; top: 70px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-wrapper">
+    <div class="modern-header">
+        <div class="logo-section">
+            <div class="logo-icon"><i class="fas fa-fan"></i></div>
+            <div class="logo-text">
+                <h1>Buddha Air · Flight Hub</h1>
+                <p><i class="fas fa-map-marker-alt"></i> Kathmandu (KTM) · Live Flight Tracker</p>
+            </div>
+        </div>
+        <div class="header-actions">
+            <div class="live-badge"><i class="fas fa-circle"></i> LIVE</div>
+            <div class="time-card" id="liveClock">--:--:--</div>
+            <div class="notif-bell" id="notifBell">
+                <button class="icon-btn"><i class="fas fa-bell"></i></button>
+                <span class="notif-count" id="notifCount">0</span>
+            </div>
+            <button id="settingsBtn" class="icon-btn"><i class="fas fa-cog"></i></button>
+            <button id="refreshBtn" class="icon-btn"><i class="fas fa-sync-alt"></i></button>
+        </div>
+    </div>
+
+    <div class="info-row">
+        <div class="info-card"><div class="label"><i class="fas fa-clock"></i> Today's Last Flight</div><div class="value" id="lastFlightTime">--:--</div><div class="sub" id="lastFlightDest">--</div></div>
+        <div class="info-card"><div class="label"><i class="fas fa-chart-line"></i> Avg. Delay Today</div><div class="value" id="avgDelay">0</div><div class="sub">minutes</div></div>
+        <div class="info-card"><div class="label"><i class="fas fa-percent"></i> On-Time Performance</div><div class="value" id="onTimePerf">0%</div><div class="sub">today</div></div>
+        <div class="info-card"><div class="label"><i class="fas fa-plane"></i> Total Flights Today</div><div class="value" id="totalToday">0</div><div class="sub">scheduled</div></div>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card" data-filter="all"><div class="stat-icon primary"><i class="fas fa-plane-departure"></i></div><div class="stat-info"><h2 id="totalFlights">0</h2><p>Total Flights</p></div></div>
+        <div class="stat-card" data-filter="on-time"><div class="stat-icon success"><i class="fas fa-check-circle"></i></div><div class="stat-info"><h2 id="onTimeCount">0</h2><p>On Time</p></div></div>
+        <div class="stat-card" data-filter="boarding"><div class="stat-icon warning"><i class="fas fa-door-open"></i></div><div class="stat-info"><h2 id="boardingCount">0</h2><p>Boarding</p></div></div>
+        <div class="stat-card" data-filter="revised"><div class="stat-icon revised"><i class="fas fa-clock"></i></div><div class="stat-info"><h2 id="revisedCount">0</h2><p>Revised/Delayed</p></div></div>
+    </div>
+
+    <div class="control-bar">
+        <div class="search-wrapper"><i class="fas fa-search"></i><input type="text" id="searchInput" placeholder="Search flight or destination..."></div>
+        <div class="filter-group" id="filterGroup">
+            <button class="filter-chip active" data-filter="all">All Flights</button>
+            <button class="filter-chip" data-filter="on-time">On Time</button>
+            <button class="filter-chip" data-filter="boarding">Boarding</button>
+            <button class="filter-chip" data-filter="revised">Revised/Delayed</button>
+        </div>
+        <div class="view-toggle"><button class="view-btn active" data-view="list"><i class="fas fa-list"></i></button><button class="view-btn" data-view="tile"><i class="fas fa-th-large"></i></button></div>
+    </div>
+
+    <div id="flightsContainer">
+        <div class="flights-grid list-view" id="flightsGrid">
+            <div class="empty-state">
+                <i class="fas fa-spinner fa-pulse fa-2x"></i>
+                <p style="margin-top: 16px;">Loading flight data from Buddha Air desk...</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="history-section"><div class="history-header"><h3><i class="fas fa-history"></i> Flight Activity Log</h3><div><input type="date" id="historyDateFilter" style="background: rgba(0,0,0,0.4); border: 1px solid var(--border-light); border-radius: 30px; padding: 8px 16px; color: white;"></div></div><div id="historyLog" class="history-log"></div></div>
+
+    <div class="footer"><p>✈️ Real-time data from Buddha Air Desk | Updated every 30 seconds</p></div>
+</div>
+
+<div id="notificationPanel" class="notification-panel"><div class="notification-header"><h4><i class="fas fa-bell"></i> Notifications</h4><button id="markAllRead" class="mark-read-btn" style="background: none; border: none; color: var(--primary); cursor: pointer;">Mark all read</button></div><div id="notificationList" class="notification-list"></div></div>
+<div id="settingsPanel" class="settings-panel"><button id="closeSettings" class="settings-close">&times;</button><h3><i class="fas fa-sliders-h"></i> Settings</h3><div class="setting-item"><label><i class="fas fa-bell"></i> Desktop Notifications</label><div id="notifToggle" class="toggle-switch"></div></div><div class="setting-item"><label><i class="fas fa-volume-up"></i> Sound Alerts</label><div id="soundToggle" class="toggle-switch"></div></div><div class="setting-item"><label><i class="fas fa-trash-alt"></i> Clear All History</label><button id="clearHistory" style="background: #ef4444; border: none; padding: 8px 16px; border-radius: 8px; color: white; cursor: pointer;">Clear</button></div></div>
+<div id="overlay" class="overlay"></div>
+
+<script>
+    // ==================== STATE ====================
+    let flights = [], previousFlights = [], currentFilter = 'all', searchQuery = '', currentView = 'list', currentSort = 'time-asc';
+    let notificationsList = [], flightHistory = [], trackedFlights = new Set();
+    let desktopNotificationsEnabled = false, soundEnabled = true;
+    let lastNotificationId = 0;
+    
+    // DOM Elements
+    const flightsGrid = document.getElementById('flightsGrid'), searchInput = document.getElementById('searchInput'), refreshBtn = document.getElementById('refreshBtn');
+    const historyDateInput = document.getElementById('historyDateFilter');
+    const notifBell = document.getElementById('notifBell'), notificationPanel = document.getElementById('notificationPanel'), notifCount = document.getElementById('notifCount');
+    
+    // API URL - works on both local and Vercel
+    const API_URL = window.location.hostname === 'localhost' ? '/api/flights' : '/api/flights';
+    
+    // ==================== NOTIFICATION PERMISSION ====================
+    async function requestNotificationPermission() {
+        if (!('Notification' in window)) {
+            console.log('This browser does not support desktop notifications');
+            return false;
+        }
+        
+        if (Notification.permission === 'granted') {
+            return true;
+        }
+        
+        if (Notification.permission !== 'denied') {
+            const permission = await Notification.requestPermission();
+            return permission === 'granted';
+        }
+        
+        return false;
+    }
+    
+    function sendDesktopNotification(title, body, tag) {
+        if (!desktopNotificationsEnabled) return;
+        
+        if (Notification.permission === 'granted') {
+            try {
+                const options = {
+                    body: body,
+                    icon: 'https://buddhaair.com/favicon.ico',
+                    tag: tag || 'flight-update',
+                    requireInteraction: true,
+                    silent: !soundEnabled,
+                    vibrate: [200, 100, 200]
+                };
+                
+                const notification = new Notification(title, options);
+                setTimeout(() => notification.close(), 10000);
+                
+                notification.onclick = function() {
+                    window.focus();
+                    notification.close();
+                };
+            } catch(e) {
+                console.log('Notification error:', e);
+            }
+        }
+    }
+    
+    // ==================== HELPERS ====================
+    function isRevisedOrDelayed(status) { return status === 'Revised' || status === 'Delayed'; }
+    
+    function loadTrackedFlights() { const saved = localStorage.getItem('trackedFlights'); if (saved) trackedFlights = new Set(JSON.parse(saved)); }
+    function saveTrackedFlights() { localStorage.setItem('trackedFlights', JSON.stringify([...trackedFlights])); }
+    function loadNotifications() { 
+        const saved = localStorage.getItem('notificationsList'); 
+        if (saved) {
+            notificationsList = JSON.parse(saved);
+            notificationsList.forEach(n => n.read = true);
+        } else {
+            notificationsList = [];
+        }
+        renderNotifications(); 
+    }
+    function loadHistory() { const saved = localStorage.getItem('flightHistoryData'); if (saved) flightHistory = JSON.parse(saved); renderHistory(); }
+    function loadSettings() { 
+        const saved = localStorage.getItem('flightSettings'); 
+        if (saved) { 
+            const settings = JSON.parse(saved);
+            desktopNotificationsEnabled = settings.desktopNotificationsEnabled || false; 
+            soundEnabled = settings.soundEnabled !== false; 
+        } 
+        const nt = document.getElementById('notifToggle'), st = document.getElementById('soundToggle'); 
+        if (desktopNotificationsEnabled) nt.classList.add('active'); 
+        if (soundEnabled) st.classList.add('active'); 
+    }
+    function saveSettings() { 
+        localStorage.setItem('flightSettings', JSON.stringify({ desktopNotificationsEnabled, soundEnabled })); 
+    }
+    
+    function addNotification(title, message, type = 'info', flightRef = null) {
+        lastNotificationId++;
+        const notification = { 
+            id: lastNotificationId, 
+            title, 
+            message, 
+            type, 
+            flight: flightRef, 
+            timestamp: new Date().toISOString(), 
+            read: false 
+        };
+        notificationsList.unshift(notification);
+        if (notificationsList.length > 200) notificationsList.pop();
+        localStorage.setItem('notificationsList', JSON.stringify(notificationsList));
+        renderNotifications();
+        
+        const importantTypes = ['boarding', 'revised', 'delayed', 'cancelled', 'added', 'departed'];
+        if (importantTypes.includes(type)) {
+            sendDesktopNotification(title, message, `flight-${type}-${Date.now()}`);
+        }
+        
+        if (flightRef && trackedFlights.has(flightRef)) highlightFlightCard(flightRef);
+    }
+    
+    function highlightFlightCard(flightNumber) { 
+        document.querySelectorAll('.flight-card').forEach(card => { 
+            if (card.querySelector('.flight-number')?.innerText === flightNumber) { 
+                card.classList.add('tracked'); 
+                setTimeout(() => card.classList.remove('tracked'), 1000); 
+            } 
+        }); 
+    }
+    
+    function renderNotifications() {
+        const unreadCount = notificationsList.filter(n => !n.read).length;
+        notifCount.innerText = unreadCount;
+        notifCount.style.display = unreadCount > 0 ? 'flex' : 'none';
+        
+        const container = document.getElementById('notificationList');
+        if (!notificationsList.length) { 
+            container.innerHTML = '<div style="text-align: center; padding: 40px;">No notifications</div>'; 
+            return; 
+        }
+        container.innerHTML = notificationsList.slice(0, 50).map(n => `
+            <div class="notification-item ${!n.read ? 'unread' : ''}" onclick="markNotificationRead(${n.id})">
+                <div class="notification-title">${escapeHtml(n.title)}</div>
+                <div class="notification-message">${escapeHtml(n.message)}</div>
+                <div class="notification-time">${new Date(n.timestamp).toLocaleString()}</div>
+            </div>
+        `).join('');
+    }
+    
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+    
+    window.markNotificationRead = function(id) { 
+        const n = notificationsList.find(n => n.id === id); 
+        if (n) n.read = true; 
+        localStorage.setItem('notificationsList', JSON.stringify(notificationsList)); 
+        renderNotifications(); 
+    };
+    
+    function markAllRead() { 
+        notificationsList.forEach(n => n.read = true); 
+        localStorage.setItem('notificationsList', JSON.stringify(notificationsList)); 
+        renderNotifications(); 
+        showToastMessage('All notifications marked as read', 'info');
+    }
+    
+    function showToastMessage(message, type = 'info') {
+        const toast = document.createElement('div');
+        toast.style.cssText = `
+            position: fixed; bottom: 20px; right: 20px; 
+            background: var(--glass-bg); backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border); border-radius: 12px;
+            padding: 12px 20px; color: white; font-size: 13px;
+            z-index: 100000; animation: fadeInUp 0.3s ease;
+        `;
+        toast.innerHTML = message;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 3000);
+    }
+    
+    function toggleTrackFlight(flightNumber, btn) {
+        if (trackedFlights.has(flightNumber)) {
+            trackedFlights.delete(flightNumber); btn.classList.remove('active'); btn.innerHTML = '<i class="fas fa-bell"></i> Alert';
+            addNotification('Alert Disabled', `No more alerts for ${flightNumber}`, 'info');
+        } else {
+            trackedFlights.add(flightNumber); btn.classList.add('active'); btn.innerHTML = '<i class="fas fa-check"></i> Tracking';
+            addNotification('Alert Enabled', `You will now receive alerts for ${flightNumber}`, 'boarding');
+        }
+        saveTrackedFlights();
+    }
+    
+    function addToHistory(flight, changeType, message) {
+        flightHistory.unshift({ id: Date.now(), flight: flight.flightNumber, destination: flight.destination, time: flight.time, date: new Date().toISOString(), status: changeType, message, delay: flight.delayMinutes || 0 });
+        if (flightHistory.length > 500) flightHistory.pop();
+        localStorage.setItem('flightHistoryData', JSON.stringify(flightHistory));
+        renderHistory();
+    }
+    
+    function renderHistory() {
+        const selectedDate = historyDateInput.value || new Date().toISOString().split('T')[0];
+        const filtered = flightHistory.filter(h => h.date.split('T')[0] === selectedDate);
+        const log = document.getElementById('historyLog');
+        if (!filtered.length) { log.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;">No activity</div>'; return; }
+        log.innerHTML = filtered.map(h => `<div class="history-item"><div style="display:flex;justify-content:space-between;"><strong>${escapeHtml(h.flight)}</strong><span style="font-size:10px;background:rgba(59,130,246,0.2);padding:2px 8px;border-radius:12px;">${escapeHtml(h.status)}</span></div><div style="font-size:12px;margin-top:6px;">${escapeHtml(h.destination)} · ${h.time}</div><div style="font-size:11px;color:#94a3b8;">${escapeHtml(h.message)}</div><div style="font-size:10px;color:#64748b;">${new Date(h.date).toLocaleString()}</div></div>`).join('');
+    }
+    
+    function updateLiveClock() { document.getElementById('liveClock').innerText = new Date().toLocaleTimeString('en-GB'); }
+    setInterval(updateLiveClock, 1000); updateLiveClock();
+    
+    function updateInfoCards() {
+        if (!flights.length) {
+            document.getElementById('lastFlightTime').innerText = '--:--';
+            document.getElementById('lastFlightDest').innerText = '--';
+            document.getElementById('avgDelay').innerText = '0';
+            document.getElementById('onTimePerf').innerText = '0%';
+            document.getElementById('totalToday').innerText = '0';
+            return;
+        }
+        const last = [...flights].sort((a,b)=>b.time.localeCompare(a.time))[0];
+        document.getElementById('lastFlightTime').innerText = last.time;
+        document.getElementById('lastFlightDest').innerText = last.destination;
+        const delayed = flights.filter(f=>f.delayMinutes>0);
+        const avg = delayed.length ? Math.round(delayed.reduce((s,f)=>s+(f.delayMinutes||0),0)/delayed.length) : 0;
+        document.getElementById('avgDelay').innerText = avg;
+        const onTimePct = flights.length ? Math.round((flights.filter(f=>f.status==='On Time').length/flights.length)*100) : 0;
+        document.getElementById('onTimePerf').innerText = onTimePct+'%';
+        document.getElementById('totalToday').innerText = flights.length;
+    }
+    
+    async function fetchFlights() {
+        try {
+            const res = await fetch(API_URL);
+            const data = await res.json();
+            if (data.success && data.flights !== undefined) {
+                previousFlights = [...flights];
+                flights = data.flights;
+                detectChanges();
+                updateStats();
+                updateInfoCards();
+                applyFiltersAndRender();
+                console.log('Fetched:', flights.length, 'flights');
+            }
+        } catch(e) { console.error(e); }
+    }
+    
+    function detectChanges() {
+        if (!previousFlights.length) return;
+        
+        previousFlights.forEach(prev => {
+            const exists = flights.some(f => f.id === prev.id);
+            if (!exists) {
+                const msg = `${prev.flightNumber} to ${prev.destination} has DEPARTED`;
+                addNotification('Flight Departed', msg, 'departed', prev.flightNumber);
+                addToHistory(prev, 'Departed', msg);
+            }
+        });
+        
+        flights.forEach(flight => {
+            const exists = previousFlights.some(p => p.id === flight.id);
+            if (!exists) {
+                const msg = `✈️ New flight: ${flight.flightNumber} to ${flight.destination} at ${flight.time}`;
+                addNotification('New Flight Added', msg, 'added', flight.flightNumber);
+                addToHistory(flight, 'Added', msg);
+            }
+        });
+        
+        flights.forEach(flight => {
+            const prev = previousFlights.find(p => p.id === flight.id);
+            if (prev && prev.status !== flight.status) {
+                let msg = '';
+                let notifType = '';
+                
+                if (flight.status === 'Boarding') { 
+                    msg = `🔴 ${flight.flightNumber} to ${flight.destination} is NOW BOARDING at Gate ${flight.gate}`;
+                    notifType = 'boarding';
+                    addNotification('NOW BOARDING', msg, notifType, flight.flightNumber);
+                    addToHistory(flight, 'Boarding', msg);
+                } 
+                else if (flight.status === 'Revised') { 
+                    msg = `🔄 ${flight.flightNumber} to ${flight.destination} schedule REVISED`;
+                    notifType = 'revised';
+                    addNotification('Flight Revised', msg, notifType, flight.flightNumber);
+                    addToHistory(flight, 'Revised', msg);
+                } 
+                else if (flight.status === 'Delayed') { 
+                    msg = `⚠️ ${flight.flightNumber} to ${flight.destination} DELAYED`;
+                    notifType = 'delayed';
+                    addNotification('Flight Delayed', msg, notifType, flight.flightNumber);
+                    addToHistory(flight, 'Delayed', msg);
+                }
+                else if (prev.status === 'Delayed' && flight.status === 'On Time') {
+                    msg = `✅ ${flight.flightNumber} to ${flight.destination} is now ON TIME`;
+                    notifType = 'ontime';
+                    addNotification('Now On Time', msg, notifType, flight.flightNumber);
+                    addToHistory(flight, 'On Time', msg);
+                }
+            }
+        });
+    }
+    
+    function updateStats() {
+        const total = flights.length;
+        const onTime = flights.filter(f => f.status === 'On Time').length;
+        const boarding = flights.filter(f => f.status === 'Boarding').length;
+        const revisedDelayed = flights.filter(f => f.status === 'Revised' || f.status === 'Delayed').length;
+        
+        document.getElementById('totalFlights').innerText = total;
+        document.getElementById('onTimeCount').innerText = onTime;
+        document.getElementById('boardingCount').innerText = boarding;
+        document.getElementById('revisedCount').innerText = revisedDelayed;
+    }
+    
+    function sortFlights(arr) {
+        const s = [...arr];
+        switch(currentSort) {
+            case 'time-asc': return s.sort((a,b)=>a.time.localeCompare(b.time));
+            case 'time-desc': return s.sort((a,b)=>b.time.localeCompare(a.time));
+            case 'destination-asc': return s.sort((a,b)=>a.destination.localeCompare(b.destination));
+            case 'destination-desc': return s.sort((a,b)=>b.destination.localeCompare(a.destination));
+            case 'status': const order = { 'Boarding':1, 'Delayed':2, 'Revised':3, 'On Time':4 }; return s.sort((a,b)=>(order[a.status]||5)-(order[b.status]||5));
+            default: return s;
+        }
+    }
+    
+    function applyFiltersAndRender() {
+        let filtered = [...flights];
+        if (currentFilter === 'on-time') filtered = filtered.filter(f => f.status === 'On Time');
+        else if (currentFilter === 'boarding') filtered = filtered.filter(f => f.status === 'Boarding');
+        else if (currentFilter === 'revised') filtered = filtered.filter(f => f.status === 'Revised' || f.status === 'Delayed');
+        if (searchQuery.trim()) { const q = searchQuery.toLowerCase(); filtered = filtered.filter(f => f.flightNumber.toLowerCase().includes(q) || f.destination.toLowerCase().includes(q)); }
+        filtered = sortFlights(filtered);
+        renderFlights(filtered);
+    }
+    
+    function renderFlights(list) {
+        if (!list.length) { 
+            flightsGrid.innerHTML = '<div class="empty-state"><i class="fas fa-clock fa-3x" style="margin-bottom: 16px;"></i><h3 style="margin-bottom: 8px;">No Flights Currently Scheduled</h3><p style="color: var(--text-muted);">New flights will be prepared soon. Please check back later.</p><p style="font-size: 12px; margin-top: 12px;"><i class="fas fa-sync-alt"></i> Auto-refreshes every 30 seconds</p></div>'; 
+            return; 
+        }
+        const viewClass = currentView === 'tile' ? 'tile-view' : 'list-view';
+        flightsGrid.className = `flights-grid ${viewClass}`;
+        flightsGrid.innerHTML = list.map(flight => {
+            const isBoarding = flight.status === 'Boarding';
+            const isRevised = flight.status === 'Revised';
+            const isDelayed = flight.status === 'Delayed';
+            let cardClass = 'flight-card';
+            if (isBoarding) cardClass += ' boarding-card';
+            if (isRevised || isDelayed) cardClass += ' revised-card';
+            let statusClass = 'on-time';
+            if (isBoarding) statusClass = 'boarding';
+            if (isRevised || isDelayed) statusClass = 'revised';
+            const tracked = trackedFlights.has(flight.flightNumber);
+            const delayBadge = flight.delayMinutes ? `<span class="delay-badge">+${flight.delayMinutes}min</span>` : '';
+            const displayStatus = isDelayed ? 'DELAYED' : (isRevised ? 'REVISED' : flight.status);
+            return `<div class="${cardClass}"><div class="flight-header"><span class="flight-number">${escapeHtml(flight.flightNumber)}</span><span class="gate-badge"><i class="fas fa-gate"></i> Gate ${escapeHtml(flight.gate || 'TBD')}</span></div><div class="flight-route"><i class="fas fa-map-marker-alt"></i> KTM → ${escapeHtml(flight.destination)}</div><div class="flight-details"><span class="flight-time"><i class="far fa-clock"></i> ${flight.time}</span><span class="status-badge ${statusClass}">${displayStatus} ${delayBadge}</span></div><div class="remarks"><i class="fas fa-newspaper"></i> ${escapeHtml(flight.remarks || 'Scheduled')}</div><div class="flight-footer"><span><i class="fas fa-location-dot"></i> ${escapeHtml(flight.destination)}</span><button class="alert-btn ${tracked ? 'active' : ''}" onclick="toggleTrackFlight('${flight.flightNumber.replace(/'/g, "\\'")}', this)"><i class="fas ${tracked ? 'fa-check' : 'fa-bell'}"></i> ${tracked ? 'Tracking' : 'Alert'}</button></div></div>`;
+        }).join('');
+    }
+    
+    // ==================== EVENT LISTENERS ====================
+    searchInput.addEventListener('input', e => { searchQuery = e.target.value; applyFiltersAndRender(); });
+    document.querySelectorAll('.filter-chip').forEach(c => c.addEventListener('click', () => { document.querySelectorAll('.filter-chip').forEach(f=>f.classList.remove('active')); c.classList.add('active'); currentFilter = c.dataset.filter; applyFiltersAndRender(); }));
+    document.querySelectorAll('.stat-card').forEach(c => c.addEventListener('click', () => { const f = c.dataset.filter; const t = Array.from(document.querySelectorAll('.filter-chip')).find(ch=>ch.dataset.filter===f); if(t) t.click(); }));
+    document.querySelectorAll('.view-btn').forEach(b => b.addEventListener('click', () => { document.querySelectorAll('.view-btn').forEach(v=>v.classList.remove('active')); b.classList.add('active'); currentView = b.dataset.view; applyFiltersAndRender(); }));
+    refreshBtn.addEventListener('click', () => { const i = refreshBtn.querySelector('i'); i.classList.add('refresh-spin'); fetchFlights().finally(()=>setTimeout(()=>i.classList.remove('refresh-spin'),500)); });
+    notifBell.addEventListener('click', () => notificationPanel.classList.toggle('show'));
+    document.getElementById('markAllRead')?.addEventListener('click', markAllRead);
+    document.addEventListener('click', e => { if (!notifBell.contains(e.target) && !notificationPanel.contains(e.target)) notificationPanel.classList.remove('show'); });
+    
+    // Settings
+    const settingsBtn = document.getElementById('settingsBtn'), settingsPanel = document.getElementById('settingsPanel'), overlay = document.getElementById('overlay'), closeSettings = document.getElementById('closeSettings');
+    const notifToggle = document.getElementById('notifToggle'), soundToggle = document.getElementById('soundToggle'), clearHistory = document.getElementById('clearHistory');
+    settingsBtn.addEventListener('click', () => { settingsPanel.classList.add('show'); overlay.classList.add('show'); });
+    const closePanel = () => { settingsPanel.classList.remove('show'); overlay.classList.remove('show'); };
+    closeSettings.addEventListener('click', closePanel); overlay.addEventListener('click', closePanel);
+    
+    notifToggle.addEventListener('click', async () => { 
+        desktopNotificationsEnabled = !desktopNotificationsEnabled; 
+        if (desktopNotificationsEnabled && Notification.permission !== 'granted') { 
+            const granted = await requestNotificationPermission(); 
+            if (!granted) {
+                desktopNotificationsEnabled = false;
+                showToastMessage('Please allow notifications in browser settings', 'warning');
+            } else {
+                desktopNotificationsEnabled = true;
+            }
+        } 
+        if (desktopNotificationsEnabled) notifToggle.classList.add('active'); 
+        else notifToggle.classList.remove('active'); 
+        saveSettings(); 
+        if (desktopNotificationsEnabled) {
+            addNotification('Notifications Enabled', 'You will receive flight alerts', 'info');
+            sendDesktopNotification('Buddha Air', 'Notifications are now active!', 'test');
+        }
+    });
+    
+    soundToggle.addEventListener('click', () => { 
+        soundEnabled = !soundEnabled; 
+        if (soundEnabled) soundToggle.classList.add('active'); 
+        else soundToggle.classList.remove('active'); 
+        saveSettings(); 
+    });
+    
+    clearHistory.addEventListener('click', () => { 
+        if (confirm('Clear all history?')) { 
+            flightHistory = []; 
+            notificationsList = []; 
+            lastNotificationId = 0;
+            localStorage.removeItem('flightHistoryData'); 
+            localStorage.removeItem('notificationsList'); 
+            renderHistory(); 
+            renderNotifications(); 
+            addNotification('History Cleared', 'All logs deleted', 'info'); 
+        } 
+    });
+    historyDateInput.addEventListener('change', renderHistory); if (!historyDateInput.value) historyDateInput.value = new Date().toISOString().split('T')[0];
+    
+    window.toggleTrackFlight = toggleTrackFlight;
+    
+    // Initialize
+    loadTrackedFlights(); 
+    loadHistory(); 
+    loadNotifications(); 
+    loadSettings(); 
+    fetchFlights();
+    setInterval(fetchFlights, 30000);
+</script>
+</body>
+</html>

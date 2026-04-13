@@ -1,0 +1,17 @@
+{
+  "name": "buddha-air-tracker",
+  "version": "1.0.0",
+  "description": "Buddha Air Flight Tracker - Live flights from KTM",
+  "main": "api/flights.js",
+  "scripts": {
+    "dev": "node api/flights.js",
+    "start": "node api/flights.js"
+  },
+  "dependencies": {
+    "axios": "^1.6.0",
+    "cheerio": "^1.0.0-rc.12"
+  },
+  "keywords": ["buddha-air", "flight-tracker", "ktm", "nepal"],
+  "author": "",
+  "license": "MIT"
+}
